@@ -19,14 +19,31 @@ android {
         // Deliberately not raised with compileSdk: nothing in this upgrade requires it, and it
         // would opt the app into newer runtime behaviour.
         targetSdk = 34
-        versionCode = 1
-        versionName = "0.1.0"
+        // The release workflow passes these from the tag.
+        versionCode = providers.gradleProperty("versionCode").map(String::toInt).getOrElse(1)
+        versionName = providers.gradleProperty("versionName").getOrElse("0.1.0")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // Only when the release workflow provides a keystore; otherwise the release APK is unsigned.
+    val keystore = providers.environmentVariable("ANDROID_KEYSTORE_FILE").orNull
+    if (keystore != null) {
+        signingConfigs {
+            create("release") {
+                val password = providers.environmentVariable("ANDROID_KEYSTORE_PASSWORD").get()
+                storeFile = file(keystore)
+                storePassword = password
+                keyAlias = "lexicon"
+                // A PKCS12 keystore uses one password for the store and the key.
+                keyPassword = password
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
