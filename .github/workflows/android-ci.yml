@@ -47,6 +47,10 @@ jobs:
       - name: Assemble debug APK
         run: ./gradlew assembleDebug --no-daemon
 
+      # Unsigned: catches release-only build failures before a tag does.
+      - name: Assemble release APK
+        run: ./gradlew assembleRelease --no-daemon
+
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v7

@@ -64,6 +64,22 @@ runs ktlint, unit tests, and `assembleDebug` on every push/PR.
 ./gradlew assembleDebug
 ```
 
+## Releasing
+
+Releases are signed by `.github/workflows/release.yml`. It needs two repository
+secrets: `ANDROID_KEYSTORE_BASE64` (a PKCS12 keystore with the alias `lexicon`,
+base64 encoded) and `ANDROID_KEYSTORE_PASSWORD`. Keep a backup of the keystore:
+without it, installed copies of the app cannot be updated.
+
+Run the workflow by hand from the Actions tab to build, sign and test without
+publishing. To release, push a tag `vX.Y.Z` (or `vX.Y.Z-rc.N`) on a commit of
+`main`. The version name and code come from the tag. The GitHub Release holds
+the signed APK and AAB with checksums and build provenance:
+
+```
+gh attestation verify lexicon-vX.Y.Z.apk --repo yaeouk-rajab/lexicon-android
+```
+
 ## Documentation
 
 See [`docs/project-memory/`](docs/project-memory/) for the full project-memory
